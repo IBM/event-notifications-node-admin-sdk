@@ -110,6 +110,7 @@ const cosBucketName = '';
 let cosInstanceId = '';
 let codeEngineProjectCRN = '';
 let smtpConfigID = '';
+let domainId = '';
 let smtpUserID = '';
 let notificationID = '';
 let slackDmToken = '';
@@ -3152,6 +3153,143 @@ describe('EventNotificationsV1', () => {
     // end-send_notifications
   });
 
+  test('createDomain request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('createDomain() result:');
+    // begin-create_domain
+    const domain = 'domain-test.event-notifications.test.cloud.ibm.com';
+    const description = 'Domain description';
+    const createDomainParams = {
+      instanceId,
+      domain,
+      description,
+    };
+
+    try {
+      const res = await eventNotificationsService.createDomain(createDomainParams);
+      domainId = res.result.id;
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-create_domain
+  });
+
+  test('listDomains request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('listDomains() result:');
+    // begin-list_domains
+    const listDomainsParams = {
+      instanceId,
+      limit: 10,
+      offset: 0,
+      search: '',
+    };
+
+    try {
+      const res = await eventNotificationsService.listDomains(listDomainsParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-list_domains
+  });
+
+  test('getDomain request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('getDomain() result:');
+    // begin-get_domain
+    const getDomainParams = {
+      instanceId,
+      id: domainId,
+    };
+
+    try {
+      const res = await eventNotificationsService.getDomain(getDomainParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-get_domain
+  });
+
+  test('updateDomain request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('updateDomain() result:');
+    // begin-update_domain
+    const updateDomainParams = {
+      instanceId,
+      id: domainId,
+      description: 'Domain description update',
+    };
+
+    try {
+      const res = await eventNotificationsService.updateDomain(updateDomainParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-update_domain
+  });
+
+  test('verifyDomain request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('verifyDomain() result:');
+    // begin-verify_domain
+    const verifyDomainParams = {
+      instanceId,
+      id: domainId,
+    };
+
+    try {
+      const res = await eventNotificationsService.verifyDomain(verifyDomainParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-verify_domain
+  });
+
   test('getMetrics with destination type', async () => {
     consoleLogMock.mockImplementation((output) => {
       originalLog(output);
@@ -3168,16 +3306,19 @@ describe('EventNotificationsV1', () => {
     const gte = '2026-06-01T17:18:43Z';
     const lte = '2026-06-02T11:55:22Z';
     const email_to = 'testuser@in.ibm.com';
+    const email_from = 'noreply@test.event-notifications.test.cloud.ibm.com';
     const subject = 'Test Metrics Subject';
     const getMetricsParams = {
       instanceId,
       destinationType: destination_type,
       gte,
       lte,
-      destinationId: destinationId16,
+      destinationId: [destinationId16],
       subscriptionId: subscriptionId6,
-      sourceId,
+      sourceId: [sourceId],
+      topicId: [topicId],
       emailTo: email_to,
+      emailFrom: email_from,
       notificationId: notificationID,
       subject,
     };
@@ -3209,11 +3350,12 @@ describe('EventNotificationsV1', () => {
     const subject = 'Test Metrics Subject';
     const getMetricsParams = {
       instanceId,
-      smtpConfigId: smtpConfigID,
+      smtpConfigId: [smtpConfigID],
       gte,
       lte,
       subscriptionId: subscriptionId6,
-      sourceId,
+      sourceId: [sourceId],
+      domain: ['mailx.event-notifications.test.cloud.ibm.com'],
       emailTo: email_to,
       notificationId: notificationID,
       subject,
@@ -3250,9 +3392,9 @@ describe('EventNotificationsV1', () => {
       destinationType: destination_type,
       gte,
       lte,
-      destinationId: destinationId16,
+      destinationId: [destinationId16],
       subscriptionId: subscriptionId6,
-      sourceId,
+      sourceId: [sourceId],
       emailTo: email_to,
       notificationId: notificationID,
       subject,
@@ -3285,11 +3427,11 @@ describe('EventNotificationsV1', () => {
     const subject = 'Test Metrics Subject';
     const getBounceMetricsParams = {
       instanceId,
-      smtpConfigId: smtpConfigID,
+      smtpConfigId: [smtpConfigID],
       gte,
       lte,
       subscriptionId: subscriptionId6,
-      sourceId,
+      sourceId: [sourceId],
       emailTo: email_to,
       notificationId: notificationID,
       subject,
@@ -3302,6 +3444,75 @@ describe('EventNotificationsV1', () => {
       console.warn(err);
     }
     // end-bounce-metrics
+  });
+
+  test('getMetricsReports with destination type', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('getMetricsReports() result:');
+    // begin-metrics-reports
+    const getMetricsReportsParams = {
+      instanceId,
+      destinationType: 'smtp_custom',
+      gte: '2026-06-08T17:18:43Z',
+      lte: '2026-06-09T17:18:43Z',
+      destinationId: [destinationId16],
+      subscriptionId: subscriptionId6,
+      sourceId: [sourceId],
+      topicId: [topicId],
+      emailTo: 'testuser@in.ibm.com',
+      emailFrom: 'noreply@test.event-notifications.test.cloud.ibm.com',
+      subject: 'Test Metrics Subject',
+      status: 'success',
+      limit: 10,
+      offset: 0,
+    };
+
+    try {
+      const res = await eventNotificationsService.getMetricsReports(getMetricsReportsParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-metrics-reports
+  });
+
+  test('getMetricsReports with smtp config id', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('getMetricsReports() result:');
+    // begin-metrics-reports
+    const getMetricsReportsParams = {
+      instanceId,
+      smtpConfigId: [smtpConfigID],
+      gte: '2026-06-08T17:18:43Z',
+      lte: '2026-06-09T17:18:43Z',
+      domain: ['mailx.event-notifications.test.cloud.ibm.com'],
+      limit: 10,
+      offset: 0,
+    };
+
+    try {
+      const res = await eventNotificationsService.getMetricsReports(getMetricsReportsParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-metrics-reports
   });
 
   test('createSMTPConfiguration request example', async () => {
@@ -3775,6 +3986,32 @@ describe('EventNotificationsV1', () => {
       console.warn(err);
     }
     // end-delete_smtp_configuration
+  });
+
+  test('deleteDomain request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('deleteDomain() result:');
+    // begin-delete_domain
+    const deleteDomainParams = {
+      instanceId,
+      id: domainId,
+    };
+
+    try {
+      const res = await eventNotificationsService.deleteDomain(deleteDomainParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-delete_domain
   });
 
   test('deleteSubscription request example', async () => {
