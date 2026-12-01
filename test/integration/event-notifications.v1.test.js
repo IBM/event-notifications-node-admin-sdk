@@ -109,6 +109,7 @@ let slackTemplateBody = '';
 let cosInstanceCRN = '';
 let cosIntegrationId = '';
 let smtpConfigID = '';
+let domainId = '';
 let smtpUserToClone = '';
 let smtpUserID = '';
 let smtpUserID2 = '';
@@ -3551,21 +3552,105 @@ describe('EventNotificationsV1_integration', () => {
     smtpConfigID = res.result.id;
   });
 
+  test('createDomain()', async () => {
+    const domain = 'domain-test.event-notifications.test.cloud.ibm.com';
+    const description = 'Domain description';
+    const createDomainParams = {
+      instanceId,
+      domain,
+      description,
+    };
+
+    const res = await eventNotificationsService.createDomain(createDomainParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(201);
+    expect(res.result).toBeDefined();
+    expect(res.result.domain).toBe(domain);
+    expect(res.result.description).toBe(description);
+    expect(res.result.dkim_config).toBeDefined();
+    expect(res.result.spf_config).toBeDefined();
+    domainId = res.result.id;
+  });
+
+  test('listDomains()', async () => {
+    const listDomainsParams = {
+      instanceId,
+      limit: 10,
+      offset: 0,
+      search: '',
+    };
+
+    const res = await eventNotificationsService.listDomains(listDomainsParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.domains).toBeDefined();
+    expect(res.result.total_count).toBeGreaterThanOrEqual(1);
+  });
+
+  test('getDomain()', async () => {
+    const getDomainParams = {
+      instanceId,
+      id: domainId,
+    };
+
+    const res = await eventNotificationsService.getDomain(getDomainParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.id).toBe(domainId);
+    expect(res.result.dkim_config).toBeDefined();
+    expect(res.result.spf_config).toBeDefined();
+  });
+
+  test('updateDomain()', async () => {
+    const description = 'Domain description update';
+    const updateDomainParams = {
+      instanceId,
+      id: domainId,
+      description,
+    };
+
+    const res = await eventNotificationsService.updateDomain(updateDomainParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.description).toBe(description);
+  });
+
+  test('verifyDomain()', async () => {
+    const verifyDomainParams = {
+      instanceId,
+      id: domainId,
+    };
+
+    const res = await eventNotificationsService.verifyDomain(verifyDomainParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.dkim_verification).toBeDefined();
+    expect(res.result.spf_verification).toBeDefined();
+    expect(res.result.en_auth_verification).toBeDefined();
+  });
+
   test('getMetricsWithDestinationType()', async () => {
     const destination_type = 'smtp_custom';
     const gte = '2026-06-08T17:18:43Z';
     const lte = '2026-06-09T11:55:22Z';
     const email_to = 'testuser@in.ibm.com';
+    const email_from = 'noreply@test.event-notifications.test.cloud.ibm.com';
     const subject = 'Test Metrics Subject';
     const getMetricsParams = {
       instanceId,
       destinationType: destination_type,
       gte,
       lte,
-      destinationId: destinationId16,
+      destinationId: [destinationId16],
       subscriptionId: subscriptionId16,
-      sourceId,
+      sourceId: [sourceId],
+      topicId: [topicId],
       emailTo: email_to,
+      emailFrom: email_from,
       notificationId: notificationID,
       subject,
     };
@@ -3583,11 +3668,12 @@ describe('EventNotificationsV1_integration', () => {
     const subject = 'Test Metrics Subject';
     const getMetricsParams = {
       instanceId,
-      smtpConfigId: smtpConfigID,
+      smtpConfigId: [smtpConfigID],
       gte,
       lte,
       subscriptionId: subscriptionId16,
-      sourceId,
+      sourceId: [sourceId],
+      domain: ['test.event-notifications.test.cloud.ibm.com'],
       emailTo: email_to,
       notificationId: notificationID,
       subject,
@@ -3610,9 +3696,9 @@ describe('EventNotificationsV1_integration', () => {
       destinationType: destination_type,
       gte,
       lte,
-      destinationId: destinationId16,
+      destinationId: [destinationId16],
       subscriptionId: subscriptionId16,
-      sourceId,
+      sourceId: [sourceId],
       emailTo: email_to,
       notificationId: notificationID,
       subject,
@@ -3630,11 +3716,11 @@ describe('EventNotificationsV1_integration', () => {
     const subject = 'Test Metrics Subject';
     const getBounceMetricsParams = {
       instanceId,
-      smtpConfigId: smtpConfigID,
+      smtpConfigId: [smtpConfigID],
       gte,
       lte,
       subscriptionId: subscriptionId16,
-      sourceId,
+      sourceId: [sourceId],
       emailTo: email_to,
       notificationId: notificationID,
       subject,
@@ -3644,6 +3730,54 @@ describe('EventNotificationsV1_integration', () => {
     expect(res).toBeDefined();
     expect(res.status).toBe(200);
     expect(res.result).toBeDefined();
+  });
+
+  test('getMetricsReportsWithDestinationType()', async () => {
+    const destination_type = 'smtp_custom';
+    const gte = '2026-06-08T17:18:43Z';
+    const lte = '2026-06-09T11:55:22Z';
+    const getMetricsReportsParams = {
+      instanceId,
+      destinationType: destination_type,
+      gte,
+      lte,
+      destinationId: [destinationId16],
+      subscriptionId: subscriptionId16,
+      sourceId: [sourceId],
+      topicId: [topicId],
+      emailTo: 'testuser@in.ibm.com',
+      emailFrom: 'noreply@test.event-notifications.test.cloud.ibm.com',
+      subject: 'Test Metrics Subject',
+      status: 'success',
+      limit: 10,
+      offset: 0,
+    };
+
+    const res = await eventNotificationsService.getMetricsReports(getMetricsReportsParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.metrics).toBeDefined();
+  });
+
+  test('getMetricsReportsWithSmtpConfigId()', async () => {
+    const gte = '2026-06-08T17:18:43Z';
+    const lte = '2026-06-09T11:55:22Z';
+    const getMetricsReportsParams = {
+      instanceId,
+      smtpConfigId: [smtpConfigID],
+      gte,
+      lte,
+      domain: ['test.event-notifications.test.cloud.ibm.com'],
+      limit: 10,
+      offset: 0,
+    };
+
+    const res = await eventNotificationsService.getMetricsReports(getMetricsReportsParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.metrics).toBeDefined();
   });
 
   test('verifySMTP()', async () => {
@@ -3893,6 +4027,18 @@ describe('EventNotificationsV1_integration', () => {
       expect(res.status).toBe(204);
       expect(res.result).toBeDefined();
     }
+  });
+
+  test('deleteDomain()', async () => {
+    const deleteDomainParams = {
+      instanceId,
+      id: domainId,
+    };
+
+    const res = await eventNotificationsService.deleteDomain(deleteDomainParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(204);
+    expect(res.result).toBeDefined();
   });
 
   test('deleteSubscription()', async () => {

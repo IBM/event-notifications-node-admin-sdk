@@ -146,11 +146,20 @@ SDK Methods to consume
 	- [Delete SMTP User](#delete-smtp-user)
 	- [Delete SMTP Configuration](#delete-smtp-user)
 	- [Verify SMTP](#verify-smtp)
-- [Metrics](#Metrics) 
-  - [Get Metrics With Destination Type](#get-metrics)
-  - [Get Metrics With SMTP Config ID](#get-metrics)
-  - [Get Bounce Metrics With Destination Type](#get-bounce-metrics)
-  - [Get Bounce Metrics With SMTP Config ID](#get-bounce-metrics)  
+- [Domains](#domains)
+	 - [Create Domain](#create-domain)
+	 - [List Domains](#list-domains)
+	 - [Get Domain](#get-domain)
+	 - [Update Domain](#update-domain)
+	 - [Verify Domain](#verify-domain)
+	 - [Delete Domain](#delete-domain)
+- [Metrics](#Metrics)
+	 - [Get Metrics With Destination Type](#get-metrics)
+	 - [Get Metrics With SMTP Config ID](#get-metrics)
+	 - [Get Bounce Metrics With Destination Type](#get-bounce-metrics)
+	 - [Get Bounce Metrics With SMTP Config ID](#get-bounce-metrics)
+	 - [Get Metrics Reports With Destination Type](#get-metrics-reports-with-destination-type)
+	 - [Get Metrics Reports With SMTP Config ID](#get-metrics-reports-with-smtp-config-id)
 - [Send Notifications](#send-notifications)
 
 ## Source 
@@ -1345,6 +1354,8 @@ const res = await eventNotificationsService.replaceIntegration(params);
 
 ### Create SMTP Configuration
 
+Provide either `domain` or `domain_id` (from the [Domains](#domains) APIs), not both.
+
 ```js
 const createSmtpConfigurationParams = {
   instanceId : <instance-id>,
@@ -1514,6 +1525,110 @@ const res = await eventNotificationsService.updateVerifySmtp(updateVerifySmtpPar
 ```
 supported verification types are dkim,spf and en_authorization.
 
+## Domains
+
+### Create Domain
+
+```js
+const createDomainParams = {
+  instanceId: <instance-id>,
+  domain: <domain-name>,
+  description: <description>,
+};
+
+try {
+  const res = await eventNotificationsService.createDomain(createDomainParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### List Domains
+
+```js
+const listDomainsParams = {
+  instanceId: <instance-id>,
+  limit: 10,
+  offset: 0,
+  search: <search-string>,
+};
+
+try {
+  const res = await eventNotificationsService.listDomains(listDomainsParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### Get Domain
+
+```js
+const getDomainParams = {
+  instanceId: <instance-id>,
+  id: <domain-id>,
+};
+
+try {
+  const res = await eventNotificationsService.getDomain(getDomainParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### Update Domain
+
+```js
+const updateDomainParams = {
+  instanceId: <instance-id>,
+  id: <domain-id>,
+  description: <description>,
+};
+
+try {
+  const res = await eventNotificationsService.updateDomain(updateDomainParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### Verify Domain
+
+Verifies SPF, DKIM and EN authorization for a domain.
+
+```js
+const verifyDomainParams = {
+  instanceId: <instance-id>,
+  id: <domain-id>,
+};
+
+try {
+  const res = await eventNotificationsService.verifyDomain(verifyDomainParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### Delete Domain
+
+```js
+const deleteDomainParams = {
+  instanceId: <instance-id>,
+  id: <domain-id>,
+};
+
+try {
+  const res = await eventNotificationsService.deleteDomain(deleteDomainParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
 ## Metrics
 
 ### Get Metrics With Destination Type
@@ -1524,10 +1639,12 @@ const getMetricsParams = {
   destinationType: 'smtp_custom',
   gte: <gte-timestamp>,
   lte: <lte-timestamp>,
-  destinationId: <destination-id>,
+  destinationId: [<destination-id>],
   subscriptionId: <subscription-id>,
-  sourceId: <source-id>,
+  sourceId: [<source-id>],
+  topicId: [<topic-id>],
   emailTo: <email-to>,
+  emailFrom: <email-from>,
   notificationId: <notification-id>,
   subject: <subject>,
 };
@@ -1545,11 +1662,12 @@ try {
 ```js
 const getMetricsParams = {
   instanceId: <instance-id>,
-  smtpConfigId: <smtp-Config-id>,
+  smtpConfigId: [<smtp-Config-id>],
   gte: <gte-timestamp>,
   lte: <lte-timestamp>,
   subscriptionId: <subscription-id>,
-  sourceId: <source-id>,
+  sourceId: [<source-id>],
+  domain: [<domain>],
   emailTo: <email-to>,
   notificationId: <notification-id>,
   subject: <subject>,
@@ -1571,9 +1689,9 @@ const getBounceMetricsParams = {
   destinationType: 'smtp_custom',
   gte: <gte-timestamp>,
   lte: <lte-timestamp>,
-  destinationId: <destination-id>,
+  destinationId: [<destination-id>],
   subscriptionId: <subscription-id>,
-  sourceId: <source-id>,
+  sourceId: [<source-id>],
   emailTo: <email-to>,
   notificationId: <notification-id>,
   subject: <subject>,
@@ -1592,11 +1710,11 @@ try {
 ```js
 const getBounceMetricsParams = {
   instanceId: <instance-id>,
-  smtpConfigId: <smtp-Config-id>,
+  smtpConfigId: [<smtp-Config-id>],
   gte: <gte-timestamp>,
   lte: <lte-timestamp>,
   subscriptionId: <subscription-id>,
-  sourceId: <source-id>,
+  sourceId: [<source-id>],
   emailTo: <email-to>,
   notificationId: <notification-id>,
   subject: <subject>,
@@ -1604,6 +1722,58 @@ const getBounceMetricsParams = {
 
 try {
   const res = await eventNotificationsService.getBounceMetrics(getBounceMetricsParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### Get Metrics Reports With Destination Type
+
+Deliverability report with one record per notification and recipient, sorted by timestamp descending.
+`status` can be one of `submitted`, `success`, `opened`, `bounced`, `deferred`, `clicked`.
+
+```js
+const getMetricsReportsParams = {
+  instanceId: <instance-id>,
+  destinationType: 'smtp_custom',
+  gte: <gte-timestamp>,
+  lte: <lte-timestamp>,
+  destinationId: [<destination-id>],
+  subscriptionId: <subscription-id>,
+  sourceId: [<source-id>],
+  topicId: [<topic-id>],
+  emailTo: <email-to>,
+  emailFrom: <email-from>,
+  subject: <subject>,
+  status: 'success',
+  limit: 10,
+  offset: 0,
+};
+
+try {
+  const res = await eventNotificationsService.getMetricsReports(getMetricsReportsParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### Get Metrics Reports With SMTP Config ID
+
+```js
+const getMetricsReportsParams = {
+  instanceId: <instance-id>,
+  smtpConfigId: [<smtp-Config-id>],
+  gte: <gte-timestamp>,
+  lte: <lte-timestamp>,
+  domain: [<domain>],
+  limit: 10,
+  offset: 0,
+};
+
+try {
+  const res = await eventNotificationsService.getMetricsReports(getMetricsReportsParams);
   console.log(JSON.stringify(res.result, null, 2));
 } catch (err) {
   console.warn(err);
