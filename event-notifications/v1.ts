@@ -110,16 +110,22 @@ class EventNotificationsV1 extends BaseService {
    * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
    * @param {string} params.gte - GTE (greater than equal), start timestamp in UTC.
    * @param {string} params.lte - LTE (less than equal), end timestamp in UTC.
-   * @param {string} [params.smtpConfigId] - SMTP configuration ID. Required when querying metrics for SMTP interface
-   * destinations.
-   * @param {string} [params.destinationType] - Destination type for which metrics are requested. Supported value:
-   * smtp_custom. Required when querying metrics for custom email destinations.
-   * @param {string} [params.destinationId] - Unique identifier for Destination.
+   * @param {string[]} [params.smtpConfigId] - SMTP configuration ID. Multiple values allowed. Not allowed together with
+   * destination_type=smtp_custom.
+   * @param {string} [params.destinationType] - Destination type for which metrics are requested. Supported values:
+   * smtp_custom, smtp_interface. Required when querying metrics for custom email destinations.
+   * @param {string[]} [params.destinationId] - Unique identifiers for Destinations (UUID v4 each). Multiple values
+   * allowed.
    * @param {string} [params.subscriptionId] - Unique identifier for Subscription.
-   * @param {string} [params.sourceId] - Unique identifier for Source.
+   * @param {string[]} [params.sourceId] - Unique identifiers for Sources. Multiple values allowed.
    * @param {string} [params.emailTo] - Receiver email id.
    * @param {string} [params.notificationId] - Notification Id.
    * @param {string} [params.subject] - Email subject.
+   * @param {string} [params.emailFrom] - Sender email address.
+   * @param {string[]} [params.username] - SMTP usernames. Multiple values allowed.
+   * @param {string[]} [params.domain] - Sending domains. Multiple values allowed.
+   * @param {string[]} [params.topicId] - Unique identifiers for Topics (UUID v4 each). Multiple values allowed.
+   * @param {string[]} [params.templateId] - Unique identifiers for Templates (UUID v4 each). Multiple values allowed.
    * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
    * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.Metrics>>}
    */
@@ -140,6 +146,11 @@ class EventNotificationsV1 extends BaseService {
       'emailTo',
       'notificationId',
       'subject',
+      'emailFrom',
+      'username',
+      'domain',
+      'topicId',
+      'templateId',
       'headers',
     ];
     const _validationErrors = validateParams(_params, _requiredParams, _validParams);
@@ -158,6 +169,11 @@ class EventNotificationsV1 extends BaseService {
       'email_to': _params.emailTo,
       'notification_id': _params.notificationId,
       'subject': _params.subject,
+      'email_from': _params.emailFrom,
+      'username': _params.username,
+      'domain': _params.domain,
+      'topic_id': _params.topicId,
+      'template_id': _params.templateId,
     };
 
     const path = {
@@ -197,13 +213,14 @@ class EventNotificationsV1 extends BaseService {
    * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
    * @param {string} params.gte - GTE (greater than equal), start timestamp in UTC.
    * @param {string} params.lte - LTE (less than equal), end timestamp in UTC.
-   * @param {string} [params.smtpConfigId] - SMTP configuration ID. Required when querying metrics for SMTP interface
-   * destinations.
-   * @param {string} [params.destinationType] - Destination type for which metrics are requested. Supported value:
-   * smtp_custom. Required when querying metrics for custom email destinations.
-   * @param {string} [params.destinationId] - Unique identifier for Destination.
+   * @param {string[]} [params.smtpConfigId] - SMTP configuration ID. Multiple values allowed. Not allowed together with
+   * destination_type=smtp_custom.
+   * @param {string} [params.destinationType] - Destination type for which metrics are requested. Supported values:
+   * smtp_custom, smtp_interface. Required when querying metrics for custom email destinations.
+   * @param {string[]} [params.destinationId] - Unique identifiers for Destinations (UUID v4 each). Multiple values
+   * allowed.
    * @param {string} [params.subscriptionId] - Unique identifier for Subscription.
-   * @param {string} [params.sourceId] - Unique identifier for Source.
+   * @param {string[]} [params.sourceId] - Unique identifiers for Sources. Multiple values allowed.
    * @param {string} [params.emailTo] - Receiver email id.
    * @param {string} [params.notificationId] - Notification Id.
    * @param {string} [params.subject] - Email subject.
@@ -266,6 +283,122 @@ class EventNotificationsV1 extends BaseService {
     const parameters = {
       options: {
         url: '/v1/instances/{instance_id}/metrics/bounce',
+        method: 'GET',
+        qs: query,
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Get deliverability report.
+   *
+   * Deliverability report with one record per notification and recipient, sorted by timestamp descending.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {string} params.gte - GTE (greater than equal), start timestamp in UTC.
+   * @param {string} params.lte - LTE (less than equal), end timestamp in UTC.
+   * @param {string} [params.destinationType] - Destination type for which metrics are requested. Supported values:
+   * smtp_custom, smtp_interface. Required when querying metrics for custom email destinations.
+   * @param {string[]} [params.destinationId] - Unique identifiers for Destinations (UUID v4 each). Multiple values
+   * allowed.
+   * @param {string} [params.subscriptionId] - Unique identifier for Subscription.
+   * @param {string} [params.notificationId] - Notification Id.
+   * @param {string[]} [params.sourceId] - Unique identifiers for Sources. Multiple values allowed.
+   * @param {string[]} [params.topicId] - Unique identifiers for Topics (UUID v4 each). Multiple values allowed.
+   * @param {string[]} [params.templateId] - Unique identifiers for Templates (UUID v4 each). Multiple values allowed.
+   * @param {string[]} [params.smtpConfigId] - SMTP configuration ID. Multiple values allowed. Not allowed together with
+   * destination_type=smtp_custom.
+   * @param {string[]} [params.domain] - Sending domains. Multiple values allowed.
+   * @param {string[]} [params.username] - SMTP usernames. Multiple values allowed.
+   * @param {string} [params.emailTo] - Receiver email id.
+   * @param {string} [params.emailFrom] - Sender email address.
+   * @param {string} [params.subject] - Email subject.
+   * @param {string} [params.status] - Filter by delivery status. If omitted, all statuses are returned.
+   * @param {number} [params.limit] - Page limit for paginated results.
+   * @param {number} [params.offset] - offset for paginated results.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.MetricsReports>>}
+   */
+  public getMetricsReports(
+    params: EventNotificationsV1.GetMetricsReportsParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.MetricsReports>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'gte', 'lte'];
+    const _validParams = [
+      'instanceId',
+      'gte',
+      'lte',
+      'destinationType',
+      'destinationId',
+      'subscriptionId',
+      'notificationId',
+      'sourceId',
+      'topicId',
+      'templateId',
+      'smtpConfigId',
+      'domain',
+      'username',
+      'emailTo',
+      'emailFrom',
+      'subject',
+      'status',
+      'limit',
+      'offset',
+      'headers',
+    ];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const query = {
+      'gte': _params.gte,
+      'lte': _params.lte,
+      'destination_type': _params.destinationType,
+      'destination_id': _params.destinationId,
+      'subscription_id': _params.subscriptionId,
+      'notification_id': _params.notificationId,
+      'source_id': _params.sourceId,
+      'topic_id': _params.topicId,
+      'template_id': _params.templateId,
+      'smtp_config_id': _params.smtpConfigId,
+      'domain': _params.domain,
+      'username': _params.username,
+      'email_to': _params.emailTo,
+      'email_from': _params.emailFrom,
+      'subject': _params.subject,
+      'status': _params.status,
+      'limit': _params.limit,
+      'offset': _params.offset,
+    };
+
+    const path = {
+      'instance_id': _params.instanceId,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      EventNotificationsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'getMetricsReports'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/metrics/reports',
         method: 'GET',
         qs: query,
         path,
@@ -2785,8 +2918,10 @@ class EventNotificationsV1 extends BaseService {
    * @param {Object} params - The parameters to send to the service.
    * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
    * @param {string} params.name - The name of SMTP configuration.
-   * @param {string} params.domain - Domain Name.
    * @param {string} [params.description] - The description of SMTP configuration.
+   * @param {string} [params.domain] - Domain name. Either domain or domain_id must be provided; do not pass both.
+   * @param {string} [params.domainId] - Domain ID from the Domains API. Either domain or domain_id must be provided; do
+   * not pass both.
    * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
    * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.SMTPCreateResponse>>}
    */
@@ -2794,8 +2929,8 @@ class EventNotificationsV1 extends BaseService {
     params: EventNotificationsV1.CreateSmtpConfigurationParams
   ): Promise<EventNotificationsV1.Response<EventNotificationsV1.SMTPCreateResponse>> {
     const _params = { ...params };
-    const _requiredParams = ['instanceId', 'name', 'domain'];
-    const _validParams = ['instanceId', 'name', 'domain', 'description', 'headers'];
+    const _requiredParams = ['instanceId', 'name'];
+    const _validParams = ['instanceId', 'name', 'description', 'domain', 'domainId', 'headers'];
     const _validationErrors = validateParams(_params, _requiredParams, _validParams);
     if (_validationErrors) {
       return Promise.reject(_validationErrors);
@@ -2803,8 +2938,9 @@ class EventNotificationsV1 extends BaseService {
 
     const body = {
       'name': _params.name,
-      'domain': _params.domain,
       'description': _params.description,
+      'domain': _params.domain,
+      'domain_id': _params.domainId,
     };
 
     const path = {
@@ -3535,6 +3671,344 @@ class EventNotificationsV1 extends BaseService {
 
     return this.createRequest(parameters);
   }
+  /*************************
+   * domains
+   ************************/
+
+  /**
+   * Create a new Domain.
+   *
+   * Create a new domain.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {string} params.domain - Name of the Domain.
+   * @param {string} [params.description] - Description of the source.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainResponse>>}
+   */
+  public createDomain(
+    params: EventNotificationsV1.CreateDomainParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainResponse>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'domain'];
+    const _validParams = ['instanceId', 'domain', 'description', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const body = {
+      'domain': _params.domain,
+      'description': _params.description,
+    };
+
+    const path = {
+      'instance_id': _params.instanceId,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      EventNotificationsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'createDomain'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/domains',
+        method: 'POST',
+        body,
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * List all Domains.
+   *
+   * List all Domains. The sandbox domain is not included in the list.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {number} [params.limit] - Page limit for paginated results.
+   * @param {number} [params.offset] - offset for paginated results.
+   * @param {string} [params.search] - Search string for filtering results.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainsList>>}
+   */
+  public listDomains(
+    params: EventNotificationsV1.ListDomainsParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainsList>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId'];
+    const _validParams = ['instanceId', 'limit', 'offset', 'search', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const query = {
+      'limit': _params.limit,
+      'offset': _params.offset,
+      'search': _params.search,
+    };
+
+    const path = {
+      'instance_id': _params.instanceId,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      EventNotificationsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'listDomains'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/domains',
+        method: 'GET',
+        qs: query,
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Get a Domain.
+   *
+   * Get a Domain.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {string} params.id - Unique identifier for Domain.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainResponse>>}
+   */
+  public getDomain(
+    params: EventNotificationsV1.GetDomainParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainResponse>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'id'];
+    const _validParams = ['instanceId', 'id', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const path = {
+      'instance_id': _params.instanceId,
+      'id': _params.id,
+    };
+
+    const sdkHeaders = getSdkHeaders(EventNotificationsV1.DEFAULT_SERVICE_NAME, 'v1', 'getDomain');
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/domains/{id}',
+        method: 'GET',
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Delete a Domain.
+   *
+   * Delete a Domain.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {string} params.id - Unique identifier for Domain.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.EmptyObject>>}
+   */
+  public deleteDomain(
+    params: EventNotificationsV1.DeleteDomainParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.EmptyObject>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'id'];
+    const _validParams = ['instanceId', 'id', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const path = {
+      'instance_id': _params.instanceId,
+      'id': _params.id,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      EventNotificationsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'deleteDomain'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/domains/{id}',
+        method: 'DELETE',
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(true, sdkHeaders, {}, _params.headers),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Update details of a Domain.
+   *
+   * Update details of a Domain.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {string} params.id - Unique identifier for Domain.
+   * @param {string} params.description - Description of the Domain.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainResponse>>}
+   */
+  public updateDomain(
+    params: EventNotificationsV1.UpdateDomainParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainResponse>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'id', 'description'];
+    const _validParams = ['instanceId', 'id', 'description', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const body = {
+      'description': _params.description,
+    };
+
+    const path = {
+      'instance_id': _params.instanceId,
+      'id': _params.id,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      EventNotificationsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'updateDomain'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/domains/{id}',
+        method: 'PATCH',
+        body,
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Verify a Domain.
+   *
+   * Verify SPF, DKIM and EN authorization for a domain.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {string} params.id - Unique identifier for Domain.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainVerificationResponse>>}
+   */
+  public verifyDomain(
+    params: EventNotificationsV1.VerifyDomainParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainVerificationResponse>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'id'];
+    const _validParams = ['instanceId', 'id', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const path = {
+      'instance_id': _params.instanceId,
+      'id': _params.id,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      EventNotificationsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'verifyDomain'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/domains/{id}/verify',
+        method: 'PATCH',
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
 }
 
 /*************************
@@ -3573,32 +4047,43 @@ namespace EventNotificationsV1 {
     gte: string;
     /** LTE (less than equal), end timestamp in UTC. */
     lte: string;
-    /** SMTP configuration ID. Required when querying metrics for SMTP interface destinations. */
-    smtpConfigId?: string;
-    /** Destination type for which metrics are requested. Supported value: smtp_custom. Required when querying
-     *  metrics for custom email destinations.
+    /** SMTP configuration ID. Multiple values allowed. Not allowed together with destination_type=smtp_custom. */
+    smtpConfigId?: string[];
+    /** Destination type for which metrics are requested. Supported values: smtp_custom, smtp_interface. Required
+     *  when querying metrics for custom email destinations.
      */
     destinationType?: GetMetricsConstants.DestinationType | string;
-    /** Unique identifier for Destination. */
-    destinationId?: string;
+    /** Unique identifiers for Destinations (UUID v4 each). Multiple values allowed. */
+    destinationId?: string[];
     /** Unique identifier for Subscription. */
     subscriptionId?: string;
-    /** Unique identifier for Source. */
-    sourceId?: string;
+    /** Unique identifiers for Sources. Multiple values allowed. */
+    sourceId?: string[];
     /** Receiver email id. */
     emailTo?: string;
     /** Notification Id. */
     notificationId?: string;
     /** Email subject. */
     subject?: string;
+    /** Sender email address. */
+    emailFrom?: string;
+    /** SMTP usernames. Multiple values allowed. */
+    username?: string[];
+    /** Sending domains. Multiple values allowed. */
+    domain?: string[];
+    /** Unique identifiers for Topics (UUID v4 each). Multiple values allowed. */
+    topicId?: string[];
+    /** Unique identifiers for Templates (UUID v4 each). Multiple values allowed. */
+    templateId?: string[];
     headers?: OutgoingHttpHeaders;
   }
 
   /** Constants for the `getMetrics` operation. */
   export namespace GetMetricsConstants {
-    /** Destination type for which metrics are requested. Supported value: smtp_custom. Required when querying metrics for custom email destinations. */
+    /** Destination type for which metrics are requested. Supported values: smtp_custom, smtp_interface. Required when querying metrics for custom email destinations. */
     export enum DestinationType {
       SMTP_CUSTOM = 'smtp_custom',
+      SMTP_INTERFACE = 'smtp_interface',
     }
   }
 
@@ -3610,18 +4095,18 @@ namespace EventNotificationsV1 {
     gte: string;
     /** LTE (less than equal), end timestamp in UTC. */
     lte: string;
-    /** SMTP configuration ID. Required when querying metrics for SMTP interface destinations. */
-    smtpConfigId?: string;
-    /** Destination type for which metrics are requested. Supported value: smtp_custom. Required when querying
-     *  metrics for custom email destinations.
+    /** SMTP configuration ID. Multiple values allowed. Not allowed together with destination_type=smtp_custom. */
+    smtpConfigId?: string[];
+    /** Destination type for which metrics are requested. Supported values: smtp_custom, smtp_interface. Required
+     *  when querying metrics for custom email destinations.
      */
     destinationType?: GetBounceMetricsConstants.DestinationType | string;
-    /** Unique identifier for Destination. */
-    destinationId?: string;
+    /** Unique identifiers for Destinations (UUID v4 each). Multiple values allowed. */
+    destinationId?: string[];
     /** Unique identifier for Subscription. */
     subscriptionId?: string;
-    /** Unique identifier for Source. */
-    sourceId?: string;
+    /** Unique identifiers for Sources. Multiple values allowed. */
+    sourceId?: string[];
     /** Receiver email id. */
     emailTo?: string;
     /** Notification Id. */
@@ -3637,9 +4122,73 @@ namespace EventNotificationsV1 {
 
   /** Constants for the `getBounceMetrics` operation. */
   export namespace GetBounceMetricsConstants {
-    /** Destination type for which metrics are requested. Supported value: smtp_custom. Required when querying metrics for custom email destinations. */
+    /** Destination type for which metrics are requested. Supported values: smtp_custom, smtp_interface. Required when querying metrics for custom email destinations. */
     export enum DestinationType {
       SMTP_CUSTOM = 'smtp_custom',
+      SMTP_INTERFACE = 'smtp_interface',
+    }
+  }
+
+  /** Parameters for the `getMetricsReports` operation. */
+  export interface GetMetricsReportsParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** GTE (greater than equal), start timestamp in UTC. */
+    gte: string;
+    /** LTE (less than equal), end timestamp in UTC. */
+    lte: string;
+    /** Destination type for which metrics are requested. Supported values: smtp_custom, smtp_interface. Required
+     *  when querying metrics for custom email destinations.
+     */
+    destinationType?: GetMetricsReportsConstants.DestinationType | string;
+    /** Unique identifiers for Destinations (UUID v4 each). Multiple values allowed. */
+    destinationId?: string[];
+    /** Unique identifier for Subscription. */
+    subscriptionId?: string;
+    /** Notification Id. */
+    notificationId?: string;
+    /** Unique identifiers for Sources. Multiple values allowed. */
+    sourceId?: string[];
+    /** Unique identifiers for Topics (UUID v4 each). Multiple values allowed. */
+    topicId?: string[];
+    /** Unique identifiers for Templates (UUID v4 each). Multiple values allowed. */
+    templateId?: string[];
+    /** SMTP configuration ID. Multiple values allowed. Not allowed together with destination_type=smtp_custom. */
+    smtpConfigId?: string[];
+    /** Sending domains. Multiple values allowed. */
+    domain?: string[];
+    /** SMTP usernames. Multiple values allowed. */
+    username?: string[];
+    /** Receiver email id. */
+    emailTo?: string;
+    /** Sender email address. */
+    emailFrom?: string;
+    /** Email subject. */
+    subject?: string;
+    /** Filter by delivery status. If omitted, all statuses are returned. */
+    status?: GetMetricsReportsConstants.Status | string;
+    /** Page limit for paginated results. */
+    limit?: number;
+    /** offset for paginated results. */
+    offset?: number;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Constants for the `getMetricsReports` operation. */
+  export namespace GetMetricsReportsConstants {
+    /** Destination type for which metrics are requested. Supported values: smtp_custom, smtp_interface. Required when querying metrics for custom email destinations. */
+    export enum DestinationType {
+      SMTP_CUSTOM = 'smtp_custom',
+      SMTP_INTERFACE = 'smtp_interface',
+    }
+    /** Filter by delivery status. If omitted, all statuses are returned. */
+    export enum Status {
+      SUBMITTED = 'submitted',
+      SUCCESS = 'success',
+      OPENED = 'opened',
+      BOUNCED = 'bounced',
+      DEFERRED = 'deferred',
+      CLICKED = 'clicked',
     }
   }
 
@@ -4216,10 +4765,12 @@ namespace EventNotificationsV1 {
     instanceId: string;
     /** The name of SMTP configuration. */
     name: string;
-    /** Domain Name. */
-    domain: string;
     /** The description of SMTP configuration. */
     description?: string;
+    /** Domain name. Either domain or domain_id must be provided; do not pass both. */
+    domain?: string;
+    /** Domain ID from the Domains API. Either domain or domain_id must be provided; do not pass both. */
+    domainId?: string;
     headers?: OutgoingHttpHeaders;
   }
 
@@ -4359,6 +4910,68 @@ namespace EventNotificationsV1 {
     headers?: OutgoingHttpHeaders;
   }
 
+  /** Parameters for the `createDomain` operation. */
+  export interface CreateDomainParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Name of the Domain. */
+    domain: string;
+    /** Description of the source. */
+    description?: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `listDomains` operation. */
+  export interface ListDomainsParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Page limit for paginated results. */
+    limit?: number;
+    /** offset for paginated results. */
+    offset?: number;
+    /** Search string for filtering results. */
+    search?: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `getDomain` operation. */
+  export interface GetDomainParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Unique identifier for Domain. */
+    id: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `deleteDomain` operation. */
+  export interface DeleteDomainParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Unique identifier for Domain. */
+    id: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `updateDomain` operation. */
+  export interface UpdateDomainParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Unique identifier for Domain. */
+    id: string;
+    /** Description of the Domain. */
+    description: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `verifyDomain` operation. */
+  export interface VerifyDomainParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Unique identifier for Domain. */
+    id: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
   /*************************
    * model interfaces
    ************************/
@@ -4439,6 +5052,8 @@ namespace EventNotificationsV1 {
     collect_failed_events?: boolean;
     /** Payload describing a destination configuration. */
     config?: DestinationConfig;
+    /** Created time. */
+    created_at?: string;
     /** Last updated time. */
     updated_at: string;
     /** Number of subscriptions. */
@@ -4507,8 +5122,14 @@ namespace EventNotificationsV1 {
     collect_failed_events?: boolean;
     /** Payload describing a destination configuration. */
     config: DestinationConfig;
-    /** Last updated time. */
+    /** Created time. */
     created_at: string;
+    /** Last updated time. */
+    updated_at?: string;
+    /** Number of subscriptions. */
+    subscription_count?: number;
+    /** List of subscriptions. */
+    subscription_names?: string[];
   }
 
   /** Payload describing a destination get request. */
@@ -4523,6 +5144,80 @@ namespace EventNotificationsV1 {
     user_id?: string;
     /** Last updated time. */
     created_at: string;
+  }
+
+  /** DNS TXT record configuration for domain verification. */
+  export interface DomainConfig {
+    /** TXT record name. */
+    txt_name: string;
+    /** TXT record value. */
+    txt_value: string;
+  }
+
+  /** Domain summary object returned in the list of domains. */
+  export interface DomainListItem {
+    /** Autogenerated Domain ID. */
+    id: string;
+    /** Name of the Domain. */
+    domain: string;
+    /** Description of the Domain. */
+    description?: string;
+    /** DKIM verification status. */
+    dkim_verification: string;
+    /** SPF verification status. */
+    spf_verification: string;
+    /** Whether the Event Notifications authentication verification is complete. */
+    en_auth_verification: boolean;
+    /** Created time. */
+    created_at: string;
+    /** Last updated time. */
+    updated_at: string;
+  }
+
+  /** Domain object. */
+  export interface DomainResponse {
+    /** Autogenerated Domain ID. */
+    id: string;
+    /** Name of the Domain. */
+    domain: string;
+    /** Description of the Domain. */
+    description?: string;
+    /** DNS TXT record configuration for domain verification. */
+    dkim_config: DomainConfig;
+    /** DKIM verification status. */
+    dkim_verification: string;
+    /** DNS TXT record configuration for domain verification. */
+    spf_config: DomainConfig;
+    /** SPF verification status. */
+    spf_verification: string;
+    /** Whether the Event Notifications authentication verification is complete. */
+    en_auth_verification: boolean;
+    /** Created time. */
+    created_at: string;
+    /** Last updated time. Returned when fetching or updating a domain. */
+    updated_at?: string;
+  }
+
+  /** Payload describing the domain verification status. */
+  export interface DomainVerificationResponse {
+    /** DKIM verification status. */
+    dkim_verification: string;
+    /** SPF verification status. */
+    spf_verification: string;
+    /** Whether the Event Notifications authentication verification is complete. */
+    en_auth_verification: boolean;
+  }
+
+  /** Payload describing a list of domains. */
+  export interface DomainsList {
+    /** Total number of domains. */
+    total_count: number;
+    /** Current offset. */
+    offset: number;
+    /** Limit to show domains. */
+    limit: number;
+    /** List of domains. */
+    domains: DomainListItem[];
   }
 
   /** The en_authorization attributes. */
@@ -4701,7 +5396,7 @@ namespace EventNotificationsV1 {
 
   /** Payload describing metrics request. */
   export interface Metric {
-    /** key. */
+    /** Delivery status of an email metric. */
     key?: string;
     /** doc count. */
     doc_count?: number;
@@ -4713,6 +5408,78 @@ namespace EventNotificationsV1 {
   export interface Metrics {
     /** array of metrics. */
     metrics: Metric[];
+  }
+
+  /** A link click recorded for a notification. */
+  export interface MetricsReportClick {
+    /** Clicked URL. */
+    url?: string;
+    /** Time of the click. */
+    clicked_at?: string;
+  }
+
+  /** Deliverability report record, one per notification and recipient. */
+  export interface MetricsReportItem {
+    /** Time of the latest event. */
+    timestamp?: string;
+    /** Delivery status of an email metric. */
+    status?: string;
+    /** Notification type. */
+    notification_type?: string;
+    /** Subscription ID. */
+    subscription_id?: string;
+    /** Notification ID. */
+    notification_id?: string;
+    /** Destination ID. */
+    destination_id?: string;
+    /** Topic ID. */
+    topic_id?: string;
+    /** Source ID. */
+    source_id?: string;
+    /** Template ID. */
+    template_id?: string;
+    /** Recipient email. */
+    email_address?: string;
+    /** Sender email address. */
+    email_from?: string;
+    /** Sender display name. */
+    sender_name?: string;
+    /** Email subject. */
+    subject?: string;
+    /** Bounce or deferral reason, empty if none. */
+    error_message?: string;
+    /** Sending IP. */
+    ip_address?: string;
+    /** Sending domain. */
+    domain?: string;
+    /** SMTP username. */
+    username?: string;
+    /** SMTP configuration ID. */
+    smtp_config_id?: string;
+    /** Submitted timestamp. */
+    sent?: string;
+    /** Delivered timestamp. */
+    delivered?: string;
+    /** Opened timestamp. */
+    opened?: string;
+    /** Bounced timestamp. */
+    bounced?: string;
+    /** Deferred timestamp. */
+    deferred?: string;
+    /** Link clicks. */
+    clicks?: MetricsReportClick[];
+  }
+
+  /** Payload describing a deliverability report, sorted by timestamp descending. */
+  export interface MetricsReports {
+    /** array of report records. */
+    metrics: MetricsReportItem[];
+    /** total number of report records. */
+    total_count: number;
+    /** Current offset. */
+    offset: number;
+    /** limit to show report records. */
+    limit: number;
   }
 
   /** Payload describing a notification create request. */
@@ -4925,6 +5692,10 @@ namespace EventNotificationsV1 {
     description?: string;
     /** Domain Name. */
     domain: string;
+    /** Domain ID from the Domains API. Not returned for SMTP configurations created before domain IDs were
+     *  introduced.
+     */
+    domain_id?: string;
     /** Payload describing a SMTP configuration. */
     config: SMTPConfig;
     /** Created time. */
@@ -4959,6 +5730,8 @@ namespace EventNotificationsV1 {
     description?: string;
     /** Domain Name. */
     domain: string;
+    /** Domain ID from the Domains API. */
+    domain_id: string;
     /** Payload describing a SMTP configuration. */
     config: SMTPConfig;
     /** Created time. */
@@ -5451,10 +6224,12 @@ namespace EventNotificationsV1 {
     sensitive_headers?: string[];
   }
 
-  /** Payload describing a custom Domain Email destination configuration. */
+  /** Payload describing a custom Domain Email destination configuration. In a request, pass either domain or domain_id, but not both. The response includes both. */
   export interface DestinationConfigOneOfCustomDomainEmailDestinationConfig extends DestinationConfigOneOf {
-    /** Email Domain. */
-    domain: string;
+    /** Email Domain. In a request, pass either domain or domain_id, but not both. */
+    domain?: string;
+    /** Domain ID. In a request, pass either domain_id or domain, but not both. */
+    domain_id?: string;
     /** The DKIM attributes. */
     dkim?: DKIMAttributes;
     /** The SPF attributes. */
