@@ -121,14 +121,19 @@ describe('EventNotificationsV1', () => {
         const instanceId = 'testString';
         const gte = 'testString';
         const lte = 'testString';
-        const smtpConfigId = 'testString';
+        const smtpConfigId = ['testString'];
         const destinationType = 'smtp_custom';
-        const destinationId = 'testString';
+        const destinationId = ['testString'];
         const subscriptionId = 'testString';
-        const sourceId = 'testString';
+        const sourceId = ['testString'];
         const emailTo = 'testString';
         const notificationId = 'testString';
         const subject = 'testString';
+        const emailFrom = 'testString';
+        const username = ['testString'];
+        const domain = ['testString'];
+        const topicId = ['testString'];
+        const templateId = ['testString'];
         const getMetricsParams = {
           instanceId,
           gte,
@@ -141,6 +146,11 @@ describe('EventNotificationsV1', () => {
           emailTo,
           notificationId,
           subject,
+          emailFrom,
+          username,
+          domain,
+          topicId,
+          templateId,
         };
 
         const getMetricsResult = eventNotificationsService.getMetrics(getMetricsParams);
@@ -167,6 +177,11 @@ describe('EventNotificationsV1', () => {
         expect(mockRequestOptions.qs.email_to).toEqual(emailTo);
         expect(mockRequestOptions.qs.notification_id).toEqual(notificationId);
         expect(mockRequestOptions.qs.subject).toEqual(subject);
+        expect(mockRequestOptions.qs.email_from).toEqual(emailFrom);
+        expect(mockRequestOptions.qs.username).toEqual(username);
+        expect(mockRequestOptions.qs.domain).toEqual(domain);
+        expect(mockRequestOptions.qs.topic_id).toEqual(topicId);
+        expect(mockRequestOptions.qs.template_id).toEqual(templateId);
         expect(mockRequestOptions.path.instance_id).toEqual(instanceId);
       }
 
@@ -239,11 +254,11 @@ describe('EventNotificationsV1', () => {
         const instanceId = 'testString';
         const gte = 'testString';
         const lte = 'testString';
-        const smtpConfigId = 'testString';
+        const smtpConfigId = ['testString'];
         const destinationType = 'smtp_custom';
-        const destinationId = 'testString';
+        const destinationId = ['testString'];
         const subscriptionId = 'testString';
-        const sourceId = 'testString';
+        const sourceId = ['testString'];
         const emailTo = 'testString';
         const notificationId = 'testString';
         const subject = 'testString';
@@ -348,6 +363,149 @@ describe('EventNotificationsV1', () => {
         let err;
         try {
           await eventNotificationsService.getBounceMetrics();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('getMetricsReports', () => {
+    describe('positive tests', () => {
+      function __getMetricsReportsTest() {
+        // Construct the params object for operation getMetricsReports
+        const instanceId = 'testString';
+        const gte = 'testString';
+        const lte = 'testString';
+        const destinationType = 'smtp_custom';
+        const destinationId = ['testString'];
+        const subscriptionId = 'testString';
+        const notificationId = 'testString';
+        const sourceId = ['testString'];
+        const topicId = ['testString'];
+        const templateId = ['testString'];
+        const smtpConfigId = ['testString'];
+        const domain = ['testString'];
+        const username = ['testString'];
+        const emailTo = 'testString';
+        const emailFrom = 'testString';
+        const subject = 'testString';
+        const status = 'submitted';
+        const limit = 1;
+        const offset = 0;
+        const getMetricsReportsParams = {
+          instanceId,
+          gte,
+          lte,
+          destinationType,
+          destinationId,
+          subscriptionId,
+          notificationId,
+          sourceId,
+          topicId,
+          templateId,
+          smtpConfigId,
+          domain,
+          username,
+          emailTo,
+          emailFrom,
+          subject,
+          status,
+          limit,
+          offset,
+        };
+
+        const getMetricsReportsResult =
+          eventNotificationsService.getMetricsReports(getMetricsReportsParams);
+
+        // all methods should return a Promise
+        expectToBePromise(getMetricsReportsResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/instances/{instance_id}/metrics/reports', 'GET');
+        const expectedAccept = 'application/json';
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.qs.gte).toEqual(gte);
+        expect(mockRequestOptions.qs.lte).toEqual(lte);
+        expect(mockRequestOptions.qs.destination_type).toEqual(destinationType);
+        expect(mockRequestOptions.qs.destination_id).toEqual(destinationId);
+        expect(mockRequestOptions.qs.subscription_id).toEqual(subscriptionId);
+        expect(mockRequestOptions.qs.notification_id).toEqual(notificationId);
+        expect(mockRequestOptions.qs.source_id).toEqual(sourceId);
+        expect(mockRequestOptions.qs.topic_id).toEqual(topicId);
+        expect(mockRequestOptions.qs.template_id).toEqual(templateId);
+        expect(mockRequestOptions.qs.smtp_config_id).toEqual(smtpConfigId);
+        expect(mockRequestOptions.qs.domain).toEqual(domain);
+        expect(mockRequestOptions.qs.username).toEqual(username);
+        expect(mockRequestOptions.qs.email_to).toEqual(emailTo);
+        expect(mockRequestOptions.qs.email_from).toEqual(emailFrom);
+        expect(mockRequestOptions.qs.subject).toEqual(subject);
+        expect(mockRequestOptions.qs.status).toEqual(status);
+        expect(mockRequestOptions.qs.limit).toEqual(limit);
+        expect(mockRequestOptions.qs.offset).toEqual(offset);
+        expect(mockRequestOptions.path.instance_id).toEqual(instanceId);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getMetricsReportsTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.enableRetries();
+        __getMetricsReportsTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.disableRetries();
+        __getMetricsReportsTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const instanceId = 'testString';
+        const gte = 'testString';
+        const lte = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const getMetricsReportsParams = {
+          instanceId,
+          gte,
+          lte,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        eventNotificationsService.getMetricsReports(getMetricsReportsParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await eventNotificationsService.getMetricsReports({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await eventNotificationsService.getMetricsReports();
         } catch (e) {
           err = e;
         }
@@ -2412,6 +2570,7 @@ describe('EventNotificationsV1', () => {
       // DestinationConfigOneOfCustomDomainEmailDestinationConfig
       const destinationConfigOneOfModel = {
         domain: 'testString',
+        domain_id: 'testString',
         dkim: dkimAttributesModel,
         spf: spfAttributesModel,
       };
@@ -2833,6 +2992,7 @@ describe('EventNotificationsV1', () => {
       // DestinationConfigOneOfCustomDomainEmailDestinationConfig
       const destinationConfigOneOfModel = {
         domain: 'testString',
+        domain_id: 'testString',
         dkim: dkimAttributesModel,
         spf: spfAttributesModel,
       };
@@ -4910,13 +5070,15 @@ describe('EventNotificationsV1', () => {
         // Construct the params object for operation createSmtpConfiguration
         const instanceId = 'testString';
         const name = 'testString';
-        const domain = 'testString';
         const description = 'testString';
+        const domain = 'testString';
+        const domainId = 'testString';
         const createSmtpConfigurationParams = {
           instanceId,
           name,
-          domain,
           description,
+          domain,
+          domainId,
         };
 
         const createSmtpConfigurationResult = eventNotificationsService.createSmtpConfiguration(
@@ -4936,8 +5098,9 @@ describe('EventNotificationsV1', () => {
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         expect(mockRequestOptions.body.name).toEqual(name);
-        expect(mockRequestOptions.body.domain).toEqual(domain);
         expect(mockRequestOptions.body.description).toEqual(description);
+        expect(mockRequestOptions.body.domain).toEqual(domain);
+        expect(mockRequestOptions.body.domain_id).toEqual(domainId);
         expect(mockRequestOptions.path.instance_id).toEqual(instanceId);
       }
 
@@ -4960,13 +5123,11 @@ describe('EventNotificationsV1', () => {
         // parameters
         const instanceId = 'testString';
         const name = 'testString';
-        const domain = 'testString';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
         const createSmtpConfigurationParams = {
           instanceId,
           name,
-          domain,
           headers: {
             Accept: userAccept,
             'Content-Type': userContentType,
@@ -5101,9 +5262,9 @@ describe('EventNotificationsV1', () => {
       const serviceUrl = eventNotificationsServiceOptions.url;
       const path = '/v1/instances/testString/smtp/config';
       const mockPagerResponse1 =
-        '{"next":{"href":"https://myhost.com/somePath?offset=1"},"total_count":2,"limit":1,"smtp_configurations":[{"id":"id","name":"name","description":"description","domain":"domain","config":{"dkim":{"txt_name":"txt_name","txt_value":"txt_value","verification":"verification"},"en_authorization":{"verification":"verification"},"spf":{"txt_name":"txt_name","txt_value":"txt_value","verification":"verification"}},"updated_at":"2019-01-01T12:00:00.000Z"}]}';
+        '{"next":{"href":"https://myhost.com/somePath?offset=1"},"total_count":2,"limit":1,"smtp_configurations":[{"id":"id","name":"name","description":"description","domain":"domain","domain_id":"domain_id","config":{"dkim":{"txt_name":"txt_name","txt_value":"txt_value","verification":"verification"},"en_authorization":{"verification":"verification"},"spf":{"txt_name":"txt_name","txt_value":"txt_value","verification":"verification"}},"updated_at":"2019-01-01T12:00:00.000Z"}]}';
       const mockPagerResponse2 =
-        '{"total_count":2,"limit":1,"smtp_configurations":[{"id":"id","name":"name","description":"description","domain":"domain","config":{"dkim":{"txt_name":"txt_name","txt_value":"txt_value","verification":"verification"},"en_authorization":{"verification":"verification"},"spf":{"txt_name":"txt_name","txt_value":"txt_value","verification":"verification"}},"updated_at":"2019-01-01T12:00:00.000Z"}]}';
+        '{"total_count":2,"limit":1,"smtp_configurations":[{"id":"id","name":"name","description":"description","domain":"domain","domain_id":"domain_id","config":{"dkim":{"txt_name":"txt_name","txt_value":"txt_value","verification":"verification"},"en_authorization":{"verification":"verification"},"spf":{"txt_name":"txt_name","txt_value":"txt_value","verification":"verification"}},"updated_at":"2019-01-01T12:00:00.000Z"}]}';
 
       beforeEach(() => {
         unmock_createRequest();
@@ -6278,6 +6439,556 @@ describe('EventNotificationsV1', () => {
         let err;
         try {
           await eventNotificationsService.getNotificationsStatus();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('createDomain', () => {
+    describe('positive tests', () => {
+      function __createDomainTest() {
+        // Construct the params object for operation createDomain
+        const instanceId = 'testString';
+        const domain = 'testString';
+        const description = 'testString';
+        const createDomainParams = {
+          instanceId,
+          domain,
+          description,
+        };
+
+        const createDomainResult = eventNotificationsService.createDomain(createDomainParams);
+
+        // all methods should return a Promise
+        expectToBePromise(createDomainResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/instances/{instance_id}/domains', 'POST');
+        const expectedAccept = 'application/json';
+        const expectedContentType = 'application/json';
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.body.domain).toEqual(domain);
+        expect(mockRequestOptions.body.description).toEqual(description);
+        expect(mockRequestOptions.path.instance_id).toEqual(instanceId);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __createDomainTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.enableRetries();
+        __createDomainTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.disableRetries();
+        __createDomainTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const instanceId = 'testString';
+        const domain = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const createDomainParams = {
+          instanceId,
+          domain,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        eventNotificationsService.createDomain(createDomainParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await eventNotificationsService.createDomain({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await eventNotificationsService.createDomain();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('listDomains', () => {
+    describe('positive tests', () => {
+      function __listDomainsTest() {
+        // Construct the params object for operation listDomains
+        const instanceId = 'testString';
+        const limit = 1;
+        const offset = 0;
+        const search = 'testString';
+        const listDomainsParams = {
+          instanceId,
+          limit,
+          offset,
+          search,
+        };
+
+        const listDomainsResult = eventNotificationsService.listDomains(listDomainsParams);
+
+        // all methods should return a Promise
+        expectToBePromise(listDomainsResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/instances/{instance_id}/domains', 'GET');
+        const expectedAccept = 'application/json';
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.qs.limit).toEqual(limit);
+        expect(mockRequestOptions.qs.offset).toEqual(offset);
+        expect(mockRequestOptions.qs.search).toEqual(search);
+        expect(mockRequestOptions.path.instance_id).toEqual(instanceId);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __listDomainsTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.enableRetries();
+        __listDomainsTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.disableRetries();
+        __listDomainsTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const instanceId = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const listDomainsParams = {
+          instanceId,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        eventNotificationsService.listDomains(listDomainsParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await eventNotificationsService.listDomains({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await eventNotificationsService.listDomains();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('getDomain', () => {
+    describe('positive tests', () => {
+      function __getDomainTest() {
+        // Construct the params object for operation getDomain
+        const instanceId = 'testString';
+        const id = 'testString';
+        const getDomainParams = {
+          instanceId,
+          id,
+        };
+
+        const getDomainResult = eventNotificationsService.getDomain(getDomainParams);
+
+        // all methods should return a Promise
+        expectToBePromise(getDomainResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/instances/{instance_id}/domains/{id}', 'GET');
+        const expectedAccept = 'application/json';
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.path.instance_id).toEqual(instanceId);
+        expect(mockRequestOptions.path.id).toEqual(id);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getDomainTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.enableRetries();
+        __getDomainTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.disableRetries();
+        __getDomainTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const instanceId = 'testString';
+        const id = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const getDomainParams = {
+          instanceId,
+          id,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        eventNotificationsService.getDomain(getDomainParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await eventNotificationsService.getDomain({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await eventNotificationsService.getDomain();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('deleteDomain', () => {
+    describe('positive tests', () => {
+      function __deleteDomainTest() {
+        // Construct the params object for operation deleteDomain
+        const instanceId = 'testString';
+        const id = 'testString';
+        const deleteDomainParams = {
+          instanceId,
+          id,
+        };
+
+        const deleteDomainResult = eventNotificationsService.deleteDomain(deleteDomainParams);
+
+        // all methods should return a Promise
+        expectToBePromise(deleteDomainResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/instances/{instance_id}/domains/{id}', 'DELETE');
+        const expectedAccept = undefined;
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.path.instance_id).toEqual(instanceId);
+        expect(mockRequestOptions.path.id).toEqual(id);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __deleteDomainTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.enableRetries();
+        __deleteDomainTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.disableRetries();
+        __deleteDomainTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const instanceId = 'testString';
+        const id = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const deleteDomainParams = {
+          instanceId,
+          id,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        eventNotificationsService.deleteDomain(deleteDomainParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await eventNotificationsService.deleteDomain({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await eventNotificationsService.deleteDomain();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('updateDomain', () => {
+    describe('positive tests', () => {
+      function __updateDomainTest() {
+        // Construct the params object for operation updateDomain
+        const instanceId = 'testString';
+        const id = 'testString';
+        const description = 'testString';
+        const updateDomainParams = {
+          instanceId,
+          id,
+          description,
+        };
+
+        const updateDomainResult = eventNotificationsService.updateDomain(updateDomainParams);
+
+        // all methods should return a Promise
+        expectToBePromise(updateDomainResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/instances/{instance_id}/domains/{id}', 'PATCH');
+        const expectedAccept = 'application/json';
+        const expectedContentType = 'application/json';
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.body.description).toEqual(description);
+        expect(mockRequestOptions.path.instance_id).toEqual(instanceId);
+        expect(mockRequestOptions.path.id).toEqual(id);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __updateDomainTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.enableRetries();
+        __updateDomainTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.disableRetries();
+        __updateDomainTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const instanceId = 'testString';
+        const id = 'testString';
+        const description = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const updateDomainParams = {
+          instanceId,
+          id,
+          description,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        eventNotificationsService.updateDomain(updateDomainParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await eventNotificationsService.updateDomain({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await eventNotificationsService.updateDomain();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('verifyDomain', () => {
+    describe('positive tests', () => {
+      function __verifyDomainTest() {
+        // Construct the params object for operation verifyDomain
+        const instanceId = 'testString';
+        const id = 'testString';
+        const verifyDomainParams = {
+          instanceId,
+          id,
+        };
+
+        const verifyDomainResult = eventNotificationsService.verifyDomain(verifyDomainParams);
+
+        // all methods should return a Promise
+        expectToBePromise(verifyDomainResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(
+          mockRequestOptions,
+          '/v1/instances/{instance_id}/domains/{id}/verify',
+          'PATCH'
+        );
+        const expectedAccept = 'application/json';
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.path.instance_id).toEqual(instanceId);
+        expect(mockRequestOptions.path.id).toEqual(id);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __verifyDomainTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.enableRetries();
+        __verifyDomainTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        eventNotificationsService.disableRetries();
+        __verifyDomainTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const instanceId = 'testString';
+        const id = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const verifyDomainParams = {
+          instanceId,
+          id,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        eventNotificationsService.verifyDomain(verifyDomainParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await eventNotificationsService.verifyDomain({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await eventNotificationsService.verifyDomain();
         } catch (e) {
           err = e;
         }
