@@ -109,6 +109,8 @@ let slackTemplateBody = '';
 let cosInstanceCRN = '';
 let cosIntegrationId = '';
 let smtpConfigID = '';
+let ipPoolId = '';
+let dedicatedIp = '';
 let domainId = '';
 let smtpUserToClone = '';
 let smtpUserID = '';
@@ -3603,12 +3605,155 @@ describe('EventNotificationsV1_integration', () => {
     expect(res.result.spf_config).toBeDefined();
   });
 
+  test('createPool()', async () => {
+    const createPoolParams = {
+      instanceId,
+      name: 'node-sdk-test-pool',
+    };
+
+    const res = await eventNotificationsService.createPool(createPoolParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(201);
+    expect(res.result).toBeDefined();
+    expect(res.result.id).toBeDefined();
+    expect(res.result.name).toBe(createPoolParams.name);
+
+    ipPoolId = res.result.id;
+  });
+
+  test('listPools()', async () => {
+    const listPoolsParams = {
+      instanceId,
+    };
+
+    const res = await eventNotificationsService.listPools(listPoolsParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.pools).toBeDefined();
+    expect(res.result.pools.some((pool) => pool.id === ipPoolId)).toBe(true);
+  });
+
+  test('createIps()', async () => {
+    const createIpsParams = {
+      instanceId,
+      count: 1,
+    };
+
+    const res = await eventNotificationsService.createIps(createIpsParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(201);
+    expect(res.result).toBeDefined();
+    expect(res.result.ips).toBeDefined();
+    expect(res.result.ips.length).toBeGreaterThan(0);
+
+    dedicatedIp = res.result.ips[0].ip;
+  });
+
+  test('createIps() with poolId', async () => {
+    const createIpsParams = {
+      instanceId,
+      count: 1,
+      poolId: ipPoolId,
+    };
+
+    const res = await eventNotificationsService.createIps(createIpsParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(201);
+    expect(res.result).toBeDefined();
+    expect(res.result.ips).toBeDefined();
+    expect(res.result.ips.length).toBeGreaterThan(0);
+    expect(res.result.ips[0].pool_id).toBe(ipPoolId);
+  });
+
+  test('listIps()', async () => {
+    const listIpsParams = {
+      instanceId,
+    };
+
+    const res = await eventNotificationsService.listIps(listIpsParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.ips).toBeDefined();
+    expect(res.result.ips.some((item) => item.ip === dedicatedIp)).toBe(true);
+  });
+
+  test('updateIp()', async () => {
+    const updateIpParams = {
+      instanceId,
+      ip: dedicatedIp,
+      poolId: ipPoolId,
+    };
+
+    const res = await eventNotificationsService.updateIp(updateIpParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.ip).toBe(dedicatedIp);
+    expect(res.result.pool_id).toBe(ipPoolId);
+  });
+
+  test('updateIp() unattach IP from pool', async () => {
+    // An empty pool_id detaches the IP from its pool
+    const updateIpParams = {
+      instanceId,
+      ip: dedicatedIp,
+      poolId: '',
+    };
+
+    const res = await eventNotificationsService.updateIp(updateIpParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.ip).toBe(dedicatedIp);
+    expect(!res.result.pool_id || res.result.pool_id === '').toBe(true);
+  });
+
+  test('updatePool()', async () => {
+    const updatePoolParams = {
+      instanceId,
+      poolId: ipPoolId,
+      ips: [dedicatedIp],
+    };
+
+    const res = await eventNotificationsService.updatePool(updatePoolParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.id).toBe(ipPoolId);
+    expect(res.result.ips).toContain(dedicatedIp);
+  });
+
+  test('updateDestination() with poolId for custom email destination', async () => {
+    const name = 'custom_email_destination_pool_update';
+    const description = 'custom email destination assigned to an IP pool';
+    const params = {
+      instanceId,
+      id: destinationId16,
+      name,
+      description,
+      poolId: ipPoolId,
+    };
+
+    const res = await eventNotificationsService.updateDestination(params);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+    expect(res.result).toBeDefined();
+    expect(res.result.id).toBe(destinationId16);
+    expect(res.result.type).toBe('smtp_custom');
+    expect(res.result.name).toBe(name);
+    expect(res.result.description).toBe(description);
+    expect(res.result.pool_id).toBe(ipPoolId);
+  });
+
   test('updateDomain()', async () => {
     const description = 'Domain description update';
     const updateDomainParams = {
       instanceId,
       id: domainId,
       description,
+      poolId: ipPoolId,
     };
 
     const res = await eventNotificationsService.updateDomain(updateDomainParams);
@@ -3616,6 +3761,7 @@ describe('EventNotificationsV1_integration', () => {
     expect(res.status).toBe(200);
     expect(res.result).toBeDefined();
     expect(res.result.description).toBe(description);
+    expect(res.result.pool_id).toBe(ipPoolId);
   });
 
   test('verifyDomain()', async () => {
@@ -3920,6 +4066,7 @@ describe('EventNotificationsV1_integration', () => {
       id: smtpConfigID,
       name,
       description,
+      poolId: ipPoolId,
     };
 
     const res = await eventNotificationsService.updateSmtpConfiguration(
@@ -3929,6 +4076,7 @@ describe('EventNotificationsV1_integration', () => {
     expect(res.status).toBe(200);
     expect(res.result.name).toBe(name);
     expect(res.result.description).toBe(description);
+    expect(res.result.pool_id).toBe(ipPoolId);
   });
 
   test('updateSMTPUser()', async () => {
@@ -4180,6 +4328,18 @@ describe('EventNotificationsV1_integration', () => {
     // 404
     // 500
     //
+  });
+
+  test('deletePool()', async () => {
+    const deletePoolParams = {
+      instanceId,
+      poolId: ipPoolId,
+    };
+
+    const res = await eventNotificationsService.deletePool(deletePoolParams);
+    expect(res).toBeDefined();
+    expect(res.status).toBe(204);
+    expect(res.result).toBeDefined();
   });
 
   test('deleteTemplate()', async () => {
