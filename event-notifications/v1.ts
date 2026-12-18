@@ -1773,6 +1773,8 @@ class EventNotificationsV1 extends BaseService {
    * @param {string} [params.icon128x128ContentType] - The content type of icon128x128.
    * @param {NodeJS.ReadableStream | Buffer} [params.icon128x1282x] - Safari icon 128x128@2x.
    * @param {string} [params.icon128x1282xContentType] - The content type of icon128x1282x.
+   * @param {string} [params.poolId] - ID of the IP pool to assign to the destination. Applicable to custom domain email
+   * destinations.
    * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
    * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.Destination>>}
    */
@@ -1802,6 +1804,7 @@ class EventNotificationsV1 extends BaseService {
       'icon128x128ContentType',
       'icon128x1282x',
       'icon128x1282xContentType',
+      'poolId',
       'headers',
     ];
     const _validationErrors = validateParams(_params, _requiredParams, _validParams);
@@ -1842,6 +1845,7 @@ class EventNotificationsV1 extends BaseService {
         data: _params.icon128x1282x,
         contentType: _params.icon128x1282xContentType,
       },
+      'pool_id': _params.poolId,
     };
 
     const path = {
@@ -3233,6 +3237,7 @@ class EventNotificationsV1 extends BaseService {
    * @param {string} params.id - Unique identifier for SMTP.
    * @param {string} [params.name] - SMTP name.
    * @param {string} [params.description] - SMTP description.
+   * @param {string} [params.poolId] - ID of the IP pool to assign to the SMTP configuration.
    * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
    * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.SMTPConfiguration>>}
    */
@@ -3241,7 +3246,7 @@ class EventNotificationsV1 extends BaseService {
   ): Promise<EventNotificationsV1.Response<EventNotificationsV1.SMTPConfiguration>> {
     const _params = { ...params };
     const _requiredParams = ['instanceId', 'id'];
-    const _validParams = ['instanceId', 'id', 'name', 'description', 'headers'];
+    const _validParams = ['instanceId', 'id', 'name', 'description', 'poolId', 'headers'];
     const _validationErrors = validateParams(_params, _requiredParams, _validParams);
     if (_validationErrors) {
       return Promise.reject(_validationErrors);
@@ -3250,6 +3255,7 @@ class EventNotificationsV1 extends BaseService {
     const body = {
       'name': _params.name,
       'description': _params.description,
+      'pool_id': _params.poolId,
     };
 
     const path = {
@@ -3903,7 +3909,8 @@ class EventNotificationsV1 extends BaseService {
    * @param {Object} params - The parameters to send to the service.
    * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
    * @param {string} params.id - Unique identifier for Domain.
-   * @param {string} params.description - Description of the Domain.
+   * @param {string} [params.description] - Description of the Domain.
+   * @param {string} [params.poolId] - ID of the IP pool to assign to the Domain.
    * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
    * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainResponse>>}
    */
@@ -3911,8 +3918,8 @@ class EventNotificationsV1 extends BaseService {
     params: EventNotificationsV1.UpdateDomainParams
   ): Promise<EventNotificationsV1.Response<EventNotificationsV1.DomainResponse>> {
     const _params = { ...params };
-    const _requiredParams = ['instanceId', 'id', 'description'];
-    const _validParams = ['instanceId', 'id', 'description', 'headers'];
+    const _requiredParams = ['instanceId', 'id'];
+    const _validParams = ['instanceId', 'id', 'description', 'poolId', 'headers'];
     const _validationErrors = validateParams(_params, _requiredParams, _validParams);
     if (_validationErrors) {
       return Promise.reject(_validationErrors);
@@ -3920,6 +3927,7 @@ class EventNotificationsV1 extends BaseService {
 
     const body = {
       'description': _params.description,
+      'pool_id': _params.poolId,
     };
 
     const path = {
@@ -4004,6 +4012,387 @@ class EventNotificationsV1 extends BaseService {
           },
           _params.headers
         ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+  /*************************
+   * iPs
+   ************************/
+
+  /**
+   * Create dedicated IPs.
+   *
+   * Create dedicated IPs for the instance.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {number} params.count - Number of IPs to create.
+   * @param {string} [params.poolId] - ID of the IP pool to create the IPs in.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.IPList>>}
+   */
+  public createIps(
+    params: EventNotificationsV1.CreateIpsParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.IPList>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'count'];
+    const _validParams = ['instanceId', 'count', 'poolId', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const body = {
+      'count': _params.count,
+      'pool_id': _params.poolId,
+    };
+
+    const path = {
+      'instance_id': _params.instanceId,
+    };
+
+    const sdkHeaders = getSdkHeaders(EventNotificationsV1.DEFAULT_SERVICE_NAME, 'v1', 'createIps');
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/ips',
+        method: 'POST',
+        body,
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * List dedicated IPs.
+   *
+   * List all dedicated IPs of the instance.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.IPList>>}
+   */
+  public listIps(
+    params: EventNotificationsV1.ListIpsParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.IPList>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId'];
+    const _validParams = ['instanceId', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const path = {
+      'instance_id': _params.instanceId,
+    };
+
+    const sdkHeaders = getSdkHeaders(EventNotificationsV1.DEFAULT_SERVICE_NAME, 'v1', 'listIps');
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/ips',
+        method: 'GET',
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Update a dedicated IP.
+   *
+   * Update the pool of a dedicated IP.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {string} params.ip - Dedicated IP address.
+   * @param {string} params.poolId - ID of the IP pool to assign the IP to.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.IPResponse>>}
+   */
+  public updateIp(
+    params: EventNotificationsV1.UpdateIpParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.IPResponse>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'ip', 'poolId'];
+    const _validParams = ['instanceId', 'ip', 'poolId', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const body = {
+      'pool_id': _params.poolId,
+    };
+
+    const path = {
+      'instance_id': _params.instanceId,
+      'ip': _params.ip,
+    };
+
+    const sdkHeaders = getSdkHeaders(EventNotificationsV1.DEFAULT_SERVICE_NAME, 'v1', 'updateIp');
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/ips/{ip}',
+        method: 'PATCH',
+        body,
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+  /*************************
+   * pools
+   ************************/
+
+  /**
+   * Create an IP pool.
+   *
+   * Create an IP pool for the instance.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {string} params.name - Name of the IP pool.
+   * @param {string} [params.description] - Description of the IP pool.
+   * @param {string[]} [params.tags] - List of tags associated with the IP pool.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.PoolResponse>>}
+   */
+  public createPool(
+    params: EventNotificationsV1.CreatePoolParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.PoolResponse>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'name'];
+    const _validParams = ['instanceId', 'name', 'description', 'tags', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const body = {
+      'name': _params.name,
+      'description': _params.description,
+      'tags': _params.tags,
+    };
+
+    const path = {
+      'instance_id': _params.instanceId,
+    };
+
+    const sdkHeaders = getSdkHeaders(EventNotificationsV1.DEFAULT_SERVICE_NAME, 'v1', 'createPool');
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/pools',
+        method: 'POST',
+        body,
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * List IP pools.
+   *
+   * List all IP pools of the instance.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.PoolList>>}
+   */
+  public listPools(
+    params: EventNotificationsV1.ListPoolsParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.PoolList>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId'];
+    const _validParams = ['instanceId', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const path = {
+      'instance_id': _params.instanceId,
+    };
+
+    const sdkHeaders = getSdkHeaders(EventNotificationsV1.DEFAULT_SERVICE_NAME, 'v1', 'listPools');
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/pools',
+        method: 'GET',
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Update an IP pool.
+   *
+   * Update an IP pool.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {string} params.poolId - Unique identifier for IP pool.
+   * @param {string} [params.name] - Name of the IP pool.
+   * @param {string} [params.description] - Description of the IP pool.
+   * @param {string[]} [params.tags] - List of tags associated with the IP pool.
+   * @param {string[]} [params.ips] - List of IPs to assign to the IP pool.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.PoolUpdateResponse>>}
+   */
+  public updatePool(
+    params: EventNotificationsV1.UpdatePoolParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.PoolUpdateResponse>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'poolId'];
+    const _validParams = ['instanceId', 'poolId', 'name', 'description', 'tags', 'ips', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const body = {
+      'name': _params.name,
+      'description': _params.description,
+      'tags': _params.tags,
+      'ips': _params.ips,
+    };
+
+    const path = {
+      'instance_id': _params.instanceId,
+      'pool_id': _params.poolId,
+    };
+
+    const sdkHeaders = getSdkHeaders(EventNotificationsV1.DEFAULT_SERVICE_NAME, 'v1', 'updatePool');
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/pools/{pool_id}',
+        method: 'PUT',
+        body,
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          _params.headers
+        ),
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Delete an IP pool.
+   *
+   * Delete an IP pool.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.instanceId - Unique identifier for IBM Cloud Event Notifications instance.
+   * @param {string} params.poolId - Unique identifier for IP pool.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<EventNotificationsV1.Response<EventNotificationsV1.EmptyObject>>}
+   */
+  public deletePool(
+    params: EventNotificationsV1.DeletePoolParams
+  ): Promise<EventNotificationsV1.Response<EventNotificationsV1.EmptyObject>> {
+    const _params = { ...params };
+    const _requiredParams = ['instanceId', 'poolId'];
+    const _validParams = ['instanceId', 'poolId', 'headers'];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const path = {
+      'instance_id': _params.instanceId,
+      'pool_id': _params.poolId,
+    };
+
+    const sdkHeaders = getSdkHeaders(EventNotificationsV1.DEFAULT_SERVICE_NAME, 'v1', 'deletePool');
+
+    const parameters = {
+      options: {
+        url: '/v1/instances/{instance_id}/pools/{pool_id}',
+        method: 'DELETE',
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(true, sdkHeaders, {}, _params.headers),
       }),
     };
 
@@ -4545,6 +4934,8 @@ namespace EventNotificationsV1 {
     icon128x1282x?: NodeJS.ReadableStream | Buffer;
     /** The content type of icon128x1282x. */
     icon128x1282xContentType?: string;
+    /** ID of the IP pool to assign to the destination. Applicable to custom domain email destinations. */
+    poolId?: string;
     headers?: OutgoingHttpHeaders;
   }
 
@@ -4834,6 +5225,8 @@ namespace EventNotificationsV1 {
     name?: string;
     /** SMTP description. */
     description?: string;
+    /** ID of the IP pool to assign to the SMTP configuration. */
+    poolId?: string;
     headers?: OutgoingHttpHeaders;
   }
 
@@ -4959,7 +5352,9 @@ namespace EventNotificationsV1 {
     /** Unique identifier for Domain. */
     id: string;
     /** Description of the Domain. */
-    description: string;
+    description?: string;
+    /** ID of the IP pool to assign to the Domain. */
+    poolId?: string;
     headers?: OutgoingHttpHeaders;
   }
 
@@ -4969,6 +5364,81 @@ namespace EventNotificationsV1 {
     instanceId: string;
     /** Unique identifier for Domain. */
     id: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `createIps` operation. */
+  export interface CreateIpsParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Number of IPs to create. */
+    count: number;
+    /** ID of the IP pool to create the IPs in. */
+    poolId?: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `listIps` operation. */
+  export interface ListIpsParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `updateIp` operation. */
+  export interface UpdateIpParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Dedicated IP address. */
+    ip: string;
+    /** ID of the IP pool to assign the IP to. */
+    poolId: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `createPool` operation. */
+  export interface CreatePoolParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Name of the IP pool. */
+    name: string;
+    /** Description of the IP pool. */
+    description?: string;
+    /** List of tags associated with the IP pool. */
+    tags?: string[];
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `listPools` operation. */
+  export interface ListPoolsParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `updatePool` operation. */
+  export interface UpdatePoolParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Unique identifier for IP pool. */
+    poolId: string;
+    /** Name of the IP pool. */
+    name?: string;
+    /** Description of the IP pool. */
+    description?: string;
+    /** List of tags associated with the IP pool. */
+    tags?: string[];
+    /** List of IPs to assign to the IP pool. */
+    ips?: string[];
+    headers?: OutgoingHttpHeaders;
+  }
+
+  /** Parameters for the `deletePool` operation. */
+  export interface DeletePoolParams {
+    /** Unique identifier for IBM Cloud Event Notifications instance. */
+    instanceId: string;
+    /** Unique identifier for IP pool. */
+    poolId: string;
     headers?: OutgoingHttpHeaders;
   }
 
@@ -5052,6 +5522,10 @@ namespace EventNotificationsV1 {
     collect_failed_events?: boolean;
     /** Payload describing a destination configuration. */
     config?: DestinationConfig;
+    /** Domain ID of the destination. Returned for custom domain email destinations. */
+    domain_id?: string;
+    /** ID of the IP pool assigned to the destination. Returned for custom domain email destinations. */
+    pool_id?: string;
     /** Created time. */
     created_at?: string;
     /** Last updated time. */
@@ -5122,14 +5596,8 @@ namespace EventNotificationsV1 {
     collect_failed_events?: boolean;
     /** Payload describing a destination configuration. */
     config: DestinationConfig;
-    /** Created time. */
-    created_at: string;
     /** Last updated time. */
-    updated_at?: string;
-    /** Number of subscriptions. */
-    subscription_count?: number;
-    /** List of subscriptions. */
-    subscription_names?: string[];
+    created_at: string;
   }
 
   /** Payload describing a destination get request. */
@@ -5190,6 +5658,20 @@ namespace EventNotificationsV1 {
     spf_config: DomainConfig;
     /** SPF verification status. */
     spf_verification: string;
+    /** DNS TXT record configuration for domain verification. */
+    cname_dkim_config?: DomainConfig;
+    /** CNAME DKIM verification status. */
+    cname_dkim_verification?: string;
+    /** DNS TXT record configuration for domain verification. */
+    cname_spf_config?: DomainConfig;
+    /** CNAME SPF verification status. */
+    cname_spf_verification?: string;
+    /** Return path of the Domain. */
+    return_path?: string;
+    /** Unique identifier of the Event Notifications instance. */
+    instance_id?: string;
+    /** ID of the IP pool assigned to the Domain. */
+    pool_id?: string;
     /** Whether the Event Notifications authentication verification is complete. */
     en_auth_verification: boolean;
     /** Created time. */
@@ -5312,6 +5794,50 @@ namespace EventNotificationsV1 {
   export interface Histrogram {
     /** List of buckets. */
     buckets?: Buckets[];
+  }
+
+  /** Payload describing a list of dedicated IPs. */
+  export interface IPList {
+    /** Total number of IPs. */
+    total_count: number;
+    /** Current offset. */
+    offset: number;
+    /** Limit to show IPs. */
+    limit: number;
+    /** List of IPs. */
+    ips: IPListItem[];
+  }
+
+  /** Dedicated IP object. */
+  export interface IPListItem {
+    /** IP address. */
+    ip: string;
+    /** Region of the IP. */
+    region: string;
+    /** ID of the IP pool the IP belongs to. */
+    pool_id?: string;
+    /** Name of the IP pool the IP belongs to. */
+    pool_name?: string;
+    /** List of destinations the IP is associated with. */
+    destinations?: string[];
+    /** Created time. */
+    created_at: string;
+  }
+
+  /** Dedicated IP object returned after an update. */
+  export interface IPResponse {
+    /** IP address. */
+    ip: string;
+    /** Region of the IP. */
+    region: string;
+    /** ID of the IP pool the IP belongs to. */
+    pool_id?: string;
+    /** Name of the IP pool the IP belongs to. */
+    pool_name?: string;
+    /** List of destinations the IP is associated with. */
+    destinations?: string[];
+    /** Last updated time. */
+    updated_at: string;
   }
 
   /** Integration Metadata object. */
@@ -5570,6 +6096,56 @@ namespace EventNotificationsV1 {
     href: string;
   }
 
+  /** Payload describing a list of IP pools. */
+  export interface PoolList {
+    /** Total number of IP pools. */
+    total_count: number;
+    /** Current offset. */
+    offset: number;
+    /** Limit to show IP pools. */
+    limit: number;
+    /** List of IP pools. */
+    pools: PoolResponse[];
+  }
+
+  /** IP pool object. */
+  export interface PoolResponse {
+    /** Autogenerated IP pool ID. */
+    id: string;
+    /** Name of the IP pool. */
+    name: string;
+    /** Description of the IP pool. */
+    description?: string;
+    /** List of destinations associated with the IP pool. */
+    destinations?: string[];
+    /** List of IPs in the IP pool. */
+    ips?: string[];
+    /** List of tags associated with the IP pool. */
+    tags?: string[];
+    /** Created time. */
+    created_at: string;
+    /** Last updated time. */
+    updated_at: string;
+  }
+
+  /** IP pool object returned after an update. */
+  export interface PoolUpdateResponse {
+    /** IP pool ID. */
+    id: string;
+    /** Name of the IP pool. */
+    name: string;
+    /** Description of the IP pool. */
+    description?: string;
+    /** List of destinations associated with the IP pool. */
+    destinations?: string[];
+    /** List of IPs in the IP pool. */
+    ips?: string[];
+    /** List of tags associated with the IP pool. */
+    tags?: string[];
+    /** Last updated time. */
+    updated_at: string;
+  }
+
   /** Predefined Template object. */
   export interface PredefinedTemplate {
     /** Template ID. */
@@ -5698,6 +6274,8 @@ namespace EventNotificationsV1 {
     domain_id?: string;
     /** Payload describing a SMTP configuration. */
     config: SMTPConfig;
+    /** ID of the IP pool assigned to the SMTP configuration. */
+    pool_id?: string;
     /** Created time. */
     updated_at: string;
   }

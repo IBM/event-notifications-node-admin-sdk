@@ -153,6 +153,15 @@ SDK Methods to consume
 	 - [Update Domain](#update-domain)
 	 - [Verify Domain](#verify-domain)
 	 - [Delete Domain](#delete-domain)
+- [IPs](#ips)
+	 - [Create IPs](#create-ips)
+	 - [List IPs](#list-ips)
+	 - [Update IP](#update-ip)
+- [Pools](#pools)
+	 - [Create Pool](#create-pool)
+	 - [List Pools](#list-pools)
+	 - [Update Pool](#update-pool)
+	 - [Delete Pool](#delete-pool)
 - [Metrics](#Metrics)
 	 - [Get Metrics With Destination Type](#get-metrics)
 	 - [Get Metrics With SMTP Config ID](#get-metrics)
@@ -1466,6 +1475,7 @@ const updateSmtpConfigurationParams = {
   id: <smtp-Config-id>,
   name: <smtp-name>,
   description: <smtp-description>,
+  poolId: <ip-pool-id>,
 };
 
 const res = await eventNotificationsService.updateSmtpConfiguration(
@@ -1585,6 +1595,7 @@ const updateDomainParams = {
   instanceId: <instance-id>,
   id: <domain-id>,
   description: <description>,
+  poolId: <ip-pool-id>,
 };
 
 try {
@@ -1623,6 +1634,129 @@ const deleteDomainParams = {
 
 try {
   const res = await eventNotificationsService.deleteDomain(deleteDomainParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+## IPs
+
+### Create IPs
+
+Creates dedicated IPs for the instance. `poolId` is optional.
+
+```js
+const createIpsParams = {
+  instanceId: <instance-id>,
+  count: 1,
+  poolId: <ip-pool-id>,
+};
+
+try {
+  const res = await eventNotificationsService.createIps(createIpsParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### List IPs
+
+```js
+const listIpsParams = {
+  instanceId: <instance-id>,
+};
+
+try {
+  const res = await eventNotificationsService.listIps(listIpsParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### Update IP
+
+Assigns a dedicated IP to an IP pool.
+
+```js
+const updateIpParams = {
+  instanceId: <instance-id>,
+  ip: <dedicated-ip>,
+  poolId: <ip-pool-id>,
+};
+
+try {
+  const res = await eventNotificationsService.updateIp(updateIpParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+## Pools
+
+### Create Pool
+
+```js
+const createPoolParams = {
+  instanceId: <instance-id>,
+  name: <pool-name>,
+};
+
+try {
+  const res = await eventNotificationsService.createPool(createPoolParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### List Pools
+
+```js
+const listPoolsParams = {
+  instanceId: <instance-id>,
+};
+
+try {
+  const res = await eventNotificationsService.listPools(listPoolsParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### Update Pool
+
+Updates the list of IPs assigned to an IP pool.
+
+```js
+const updatePoolParams = {
+  instanceId: <instance-id>,
+  poolId: <ip-pool-id>,
+  ips: [<dedicated-ip>],
+};
+
+try {
+  const res = await eventNotificationsService.updatePool(updatePoolParams);
+  console.log(JSON.stringify(res.result, null, 2));
+} catch (err) {
+  console.warn(err);
+}
+```
+
+### Delete Pool
+
+```js
+const deletePoolParams = {
+  instanceId: <instance-id>,
+  poolId: <ip-pool-id>,
+};
+
+try {
+  const res = await eventNotificationsService.deletePool(deletePoolParams);
   console.log(JSON.stringify(res.result, null, 2));
 } catch (err) {
   console.warn(err);

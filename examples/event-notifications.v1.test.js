@@ -110,6 +110,8 @@ const cosBucketName = '';
 let cosInstanceId = '';
 let codeEngineProjectCRN = '';
 let smtpConfigID = '';
+let ipPoolId = '';
+let dedicatedIp = '';
 let domainId = '';
 let smtpUserID = '';
 let notificationID = '';
@@ -3237,6 +3239,164 @@ describe('EventNotificationsV1', () => {
     // end-get_domain
   });
 
+  test('createPool request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('createPool() result:');
+    // begin-create_pool
+    const createPoolParams = {
+      instanceId,
+      name: 'node-sdk-example-pool',
+    };
+
+    try {
+      const res = await eventNotificationsService.createPool(createPoolParams);
+      ipPoolId = res.result.id;
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-create_pool
+  });
+
+  test('listPools request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('listPools() result:');
+    // begin-list_pools
+    const listPoolsParams = {
+      instanceId,
+    };
+
+    try {
+      const res = await eventNotificationsService.listPools(listPoolsParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-list_pools
+  });
+
+  test('createIps request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('createIps() result:');
+    // begin-create_ips
+    const createIpsParams = {
+      instanceId,
+      count: 1,
+    };
+
+    try {
+      const res = await eventNotificationsService.createIps(createIpsParams);
+      dedicatedIp = res.result.ips[0].ip;
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-create_ips
+  });
+
+  test('listIps request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('listIps() result:');
+    // begin-list_ips
+    const listIpsParams = {
+      instanceId,
+    };
+
+    try {
+      const res = await eventNotificationsService.listIps(listIpsParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-list_ips
+  });
+
+  test('updateIp request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('updateIp() result:');
+    // begin-update_ip
+    const updateIpParams = {
+      instanceId,
+      ip: dedicatedIp,
+      poolId: ipPoolId,
+    };
+
+    try {
+      const res = await eventNotificationsService.updateIp(updateIpParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-update_ip
+  });
+
+  test('updatePool request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('updatePool() result:');
+    // begin-update_pool
+    const updatePoolParams = {
+      instanceId,
+      poolId: ipPoolId,
+      ips: [dedicatedIp],
+    };
+
+    try {
+      const res = await eventNotificationsService.updatePool(updatePoolParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-update_pool
+  });
+
   test('updateDomain request example', async () => {
     consoleLogMock.mockImplementation((output) => {
       originalLog(output);
@@ -3253,6 +3413,7 @@ describe('EventNotificationsV1', () => {
       instanceId,
       id: domainId,
       description: 'Domain description update',
+      poolId: ipPoolId,
     };
 
     try {
@@ -3792,6 +3953,7 @@ describe('EventNotificationsV1', () => {
       id: smtpConfigID,
       name,
       description,
+      poolId: ipPoolId,
     };
 
     try {
@@ -4150,6 +4312,32 @@ describe('EventNotificationsV1', () => {
         console.warn(err);
       }
     }
+  });
+
+  test('deletePool request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('deletePool() result:');
+    // begin-delete_pool
+    const deletePoolParams = {
+      instanceId,
+      poolId: ipPoolId,
+    };
+
+    try {
+      const res = await eventNotificationsService.deletePool(deletePoolParams);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+    // end-delete_pool
   });
 
   test('deleteTemplate()', async () => {
