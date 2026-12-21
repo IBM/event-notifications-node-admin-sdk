@@ -39,7 +39,7 @@
   "dependencies": {
     "@types/node": "^25.6.0",
     "extend": "^3.0.2",
-    "ibm-cloud-sdk-core": "^5.4.11",
+    "ibm-cloud-sdk-core": "^5.9.8",
     "tar": "^8.1.4"
   },
   "devDependencies": {
@@ -67,6 +67,9 @@
     "tsc-publish": "^0.5.2",
     "typedoc": "^0.25.13",
     "typescript": "^5.4.5"
+  },
+  "overrides": {
+    "glob": "14.0.2"
   },
   "jest": {
     "collectCoverage": true,
