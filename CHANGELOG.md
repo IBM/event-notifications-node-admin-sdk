@@ -1,3 +1,10 @@
+# [0.27.0](https://github.com/IBM/event-notifications-node-admin-sdk/compare/v0.26.2...v0.27.0) (2026-12-23)
+
+
+### Features
+
+* email ux ([#104](https://github.com/IBM/event-notifications-node-admin-sdk/issues/104)) ([7249c8d](https://github.com/IBM/event-notifications-node-admin-sdk/commit/7249c8d48f57756209f7ef02ffea917e8d0bcd25))
+
 ## [0.26.2](https://github.com/IBM/event-notifications-node-admin-sdk/compare/v0.26.1...v0.26.2) (2026-10-16)
 
 
